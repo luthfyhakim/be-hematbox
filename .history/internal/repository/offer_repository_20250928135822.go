@@ -1,0 +1,51 @@
+package repository
+
+import (
+	"github.com/ultramunnn/Web-HematBox/be/config/database"
+	"github.com/ultramunnn/Web-HematBox/be/internal/model"
+)
+
+func CreateOffer(o *model.Offer) error {
+	if err := database.DB.Create(o).Error; err != nil {
+		return err
+	}
+	return database.DB.
+		Preload("Business").
+		Preload("Business.User").
+		First(o, o.ID).Error
+}
+
+func GetOffers() ([]model.Offer, error) {
+	var offers []model.Offer
+	err := database.DB.
+		Preload("Business").
+		Preload("Business.User").
+		Find(&offers).Error
+	return offers, err
+}
+
+func GetOfferByID(id uint) (*model.Offer, error) {
+	var o model.Offer
+	err := database.DB.
+		Preload("Business").
+		Preload("Business.User").
+		First(&o, id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &o, nil
+}
+
+func UpdateOffer(o *model.Offer) error {
+	if err := database.DB.Save(o).Error; err != nil {
+		return err
+	}
+	return database.DB.
+		Preload("Business").
+		Preload("Business.User").
+		First(o, o.ID).Error
+}
+
+func DeleteOffer(id uint) error {
+	return database.DB.Delete(&model.Offer{}, id).Error
+}
